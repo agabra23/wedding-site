@@ -5,7 +5,10 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 function daysUntil(date: Date) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.max(0, Math.round((date.getTime() - today.getTime()) / MS_PER_DAY));
+  return Math.max(
+    0,
+    Math.round((date.getTime() - today.getTime()) / MS_PER_DAY),
+  );
 }
 
 /** "A" over a heart. `flipped` turns it upside down for the opposite corner. */
@@ -49,7 +52,9 @@ export default function Landing() {
         <p className="mt-8 text-xl lg:mt-10 lg:text-2xl">
           {daysUntilWedding} Days Until the Celebration
         </p>
-        <p className="text-base lowercase lg:text-lg">More details coming soon...</p>
+        <p className="text-base lowercase lg:text-lg">
+          More details coming soon...
+        </p>
       </section>
 
       {/* Phones: waiters sit on their own row above the corners (hidden under
@@ -58,7 +63,7 @@ export default function Landing() {
         <img
           src="/waiters.png"
           alt=""
-          className="order-first col-span-2 h-24 w-auto justify-self-center max-[379px]:hidden lg:order-none lg:col-span-1 lg:col-start-2 lg:h-32"
+          className="order-first col-span-2 h-24 w-auto justify-self-center max-[379px]:hidden lg:order-0 lg:col-span-1 lg:col-start-2 lg:h-32"
         />
         <p className="text-heading justify-self-start text-lg lg:col-start-1 lg:row-start-1 lg:text-2xl">
           Plymouth MA
