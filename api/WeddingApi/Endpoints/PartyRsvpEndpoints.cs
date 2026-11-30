@@ -1,4 +1,3 @@
-public record RsvpAnswer(string? GuestId, string? Rsvp);
 public record RsvpRequest(List<RsvpAnswer>? Answers);
 
 public static class PartyRsvpEndpoints

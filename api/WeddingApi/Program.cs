@@ -64,7 +64,7 @@ app.Run();
 public static class Partitioning
 {
     public const string Path = "/pk";
-    public const string Value = "wedding";
+    public const string SameKeyForEveryDocument = "wedding";
 }
 
 // Lets the test project host the API in-process

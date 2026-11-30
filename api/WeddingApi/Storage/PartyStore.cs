@@ -3,7 +3,7 @@ using Microsoft.Azure.Cosmos;
 
 /// <summary>
 /// Loads and saves Parties for one request. It remembers the ETag of every Party it loads and writes with
-/// If-Match, so a change made elsewhere in between is refused (<see cref="Refusal.ChangedElsewhere"/>) instead of
+/// If-Match, so a change made elsewhere in between is refused (<see cref="Refusal.PartyChangedSinceLoaded"/>) instead of
 /// overwritten. Register it scoped: one instance is one read-modify-write session.
 /// Any other Cosmos failure (throttling, timeouts) is thrown and becomes a 500; nothing retries.
 /// </summary>
@@ -89,7 +89,7 @@ public sealed class PartyStore(Database db)
                         new ItemRequestOptions { IfMatchEtag = ETagOf(u.Party) });
                     tracked[u.Party.Id] = (u.Party, replaced.ETag);
                     break;
-                case PartyChange.Gone g:
+                case PartyChange.Deleted g:
                     await Container.DeleteItemAsync<Party>(g.Party.Id, Database.Key,
                         new ItemRequestOptions { IfMatchEtag = ETagOf(g.Party) });
                     tracked.Remove(g.Party.Id);
@@ -101,7 +101,7 @@ public sealed class PartyStore(Database db)
         }
         catch (CosmosException e) when (e.StatusCode == HttpStatusCode.PreconditionFailed)
         {
-            return new Refusal.ChangedElsewhere();
+            return new Refusal.PartyChangedSinceLoaded();
         }
     }
 
@@ -124,7 +124,7 @@ public sealed class PartyStore(Database db)
 
         if (response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.Conflict
             || Enumerable.Range(0, response.Count).Any(i => response[i].StatusCode == HttpStatusCode.PreconditionFailed))
-            return new Refusal.ChangedElsewhere();
+            return new Refusal.PartyChangedSinceLoaded();
 
         throw new CosmosException(response.ErrorMessage ?? "Transactional batch failed.", response.StatusCode, 0,
             response.ActivityId, response.RequestCharge);
@@ -140,7 +140,7 @@ public sealed class PartyStore(Database db)
             case PartyChange.Updated u:
                 batch.ReplaceItem(u.Party.Id, u.Party, new TransactionalBatchItemRequestOptions { IfMatchEtag = ETagOf(u.Party) });
                 break;
-            case PartyChange.Gone g:
+            case PartyChange.Deleted g:
                 batch.DeleteItem(g.Party.Id, new TransactionalBatchItemRequestOptions { IfMatchEtag = ETagOf(g.Party) });
                 break;
             case PartyChange.Unchanged:
@@ -155,7 +155,7 @@ public sealed class PartyStore(Database db)
             case PartyChange.Created or PartyChange.Updated:
                 tracked[change.Party.Id] = (change.Party, etag!);
                 break;
-            case PartyChange.Gone:
+            case PartyChange.Deleted:
                 tracked.Remove(change.Party.Id);
                 break;
         }

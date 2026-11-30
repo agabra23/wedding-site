@@ -8,7 +8,7 @@ using Microsoft.Azure.Cosmos;
 public record Revocation(string Id, long Exp, int Ttl)
 {
     public const string IdPrefix = "revoked:";
-    public string Pk { get; init; } = Partitioning.Value;
+    public string Pk { get; init; } = Partitioning.SameKeyForEveryDocument;
 }
 
 public static class Revocations

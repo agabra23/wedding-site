@@ -8,7 +8,7 @@ public sealed class Database(CosmosClient cosmos, string database, string contai
 {
     public Container Container { get; } = cosmos.GetContainer(database, container);
 
-    public static PartitionKey Key { get; } = new(Partitioning.Value);
+    public static PartitionKey Key { get; } = new(Partitioning.SameKeyForEveryDocument);
 
     public static Database From(CosmosClient cosmos, IConfiguration config) =>
         new(cosmos, config["CosmosDatabase"] ?? "wedding", config["PartiesContainer"] ?? "parties");

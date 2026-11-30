@@ -1,4 +1,3 @@
-public record GuestName(string? FirstName, string? LastName);
 public record AddGuestsRequest(string? PartyId, List<GuestName>? Guests);
 
 public static class GuestAdminEndpoints

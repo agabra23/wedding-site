@@ -19,7 +19,7 @@ public class PartyTests
 
         Assert.Equal(p.Id, after.Id);
         Assert.Equal([Rsvps.Attending, Rsvps.Declined, Rsvps.Pending], after.Guests.Select(g => g.Rsvp));
-        Assert.All(after.Guests.Take(2), g => Assert.Equal((Now, ChangedBy.Guest), (g.RsvpChangedAt, g.RsvpChangedBy)));
+        Assert.All(after.Guests.Take(2), g => Assert.Equal((Now, RsvpChangedBy.Guest), (g.RsvpChangedAt, g.RsvpChangedBy)));
         Assert.Null(after.Guests[2].RsvpChangedAt);
         Assert.Null(after.Guests[2].RsvpChangedBy);
     }
@@ -95,7 +95,7 @@ public class PartyTests
     {
         var p = Seed("A", "B");
         var after = p.SetRsvpAsAdmin(p.Guests[0].Id, status, Now).Value;
-        Assert.Equal((status, Now, ChangedBy.Admin), (after.Guests[0].Rsvp, after.Guests[0].RsvpChangedAt, after.Guests[0].RsvpChangedBy));
+        Assert.Equal((status, Now, RsvpChangedBy.Admin), (after.Guests[0].Rsvp, after.Guests[0].RsvpChangedAt, after.Guests[0].RsvpChangedBy));
         Assert.Equal(p.Guests[1], after.Guests[1]);
     }
 
@@ -131,7 +131,7 @@ public class PartyTests
     public void Removing_the_last_guest_means_the_party_is_gone()
     {
         var p = Seed("A");
-        var change = Assert.IsType<PartyChange.Gone>(p.Remove(p.Guests[0].Id).Value);
+        var change = Assert.IsType<PartyChange.Deleted>(p.Remove(p.Guests[0].Id).Value);
         Assert.Equal(p.Id, change.Party.Id);
     }
 
@@ -176,7 +176,7 @@ public class PartyTests
     {
         var a = Seed("A");
         var move = a.Move(a.Guests[0].Id, Seed("B")).Value;
-        Assert.Equal(a.Id, Assert.IsType<PartyChange.Gone>(move.From).Party.Id);
+        Assert.Equal(a.Id, Assert.IsType<PartyChange.Deleted>(move.From).Party.Id);
     }
 
     [Fact]

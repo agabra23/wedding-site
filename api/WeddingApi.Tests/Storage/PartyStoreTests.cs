@@ -79,13 +79,13 @@ public class PartyStoreTests(StoreFixture fixture) : IClassFixture<StoreFixture>
     }
 
     [Fact]
-    public async Task Gone_deletes_the_document()
+    public async Task Deleted_deletes_the_document()
     {
         var seeded = await Seed("A");
         var store = fixture.Session();
         var loaded = (await store.Load(seeded.Id)).Value;
 
-        Assert.Null(await store.Save(new PartyChange.Gone(loaded)));
+        Assert.Null(await store.Save(new PartyChange.Deleted(loaded)));
 
         Assert.IsType<Refusal.NotFound>((await fixture.Session().Load(seeded.Id)).Refusal);
     }
@@ -164,7 +164,7 @@ public class PartyStoreTests(StoreFixture fixture) : IClassFixture<StoreFixture>
         var other = fixture.Session();
         Assert.Null(await other.Save(AddGuest((await other.Load(dest.Id)).Value, "D")));
 
-        Assert.IsType<Refusal.ChangedElsewhere>(await store.Save(move));
+        Assert.IsType<Refusal.PartyChangedSinceLoaded>(await store.Save(move));
 
         Assert.Equal(["A", "B"], (await Stored(source.Id))!.Guests.Select(g => g.FirstName));
         Assert.Equal(["C", "D"], (await Stored(dest.Id))!.Guests.Select(g => g.FirstName));
@@ -182,7 +182,7 @@ public class PartyStoreTests(StoreFixture fixture) : IClassFixture<StoreFixture>
         var b = (await second.Load(seeded.Id)).Value;
 
         Assert.Null(await first.Save(AddGuest(a, "B")));
-        Assert.IsType<Refusal.ChangedElsewhere>(await second.Save(AddGuest(b, "C")));
+        Assert.IsType<Refusal.PartyChangedSinceLoaded>(await second.Save(AddGuest(b, "C")));
 
         Assert.Equal(["A", "B"], (await Stored(seeded.Id))!.Guests.Select(g => g.FirstName));
     }
@@ -197,7 +197,7 @@ public class PartyStoreTests(StoreFixture fixture) : IClassFixture<StoreFixture>
         var b = (await second.Load(seeded.Id)).Value;
         Assert.Null(await first.Save(AddGuest(a, "B")));
 
-        Assert.IsType<Refusal.ChangedElsewhere>(await second.Save(new PartyChange.Gone(b)));
+        Assert.IsType<Refusal.PartyChangedSinceLoaded>(await second.Save(new PartyChange.Deleted(b)));
 
         Assert.NotNull(await Stored(seeded.Id));
     }
@@ -275,7 +275,7 @@ public class PartyStoreTests(StoreFixture fixture) : IClassFixture<StoreFixture>
         var loaded = (await fixture.Session().Load(seeded.Id)).Value;
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Session().Save(new PartyChange.Updated(loaded)));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Session().Save(new PartyChange.Gone(loaded)));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Session().Save(new PartyChange.Deleted(loaded)));
     }
 
     // Queries

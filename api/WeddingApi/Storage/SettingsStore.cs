@@ -5,7 +5,7 @@ using Microsoft.Azure.Cosmos;
 public record Settings(string Id, DateTime? RsvpDeadline)
 {
     public const string DocumentId = "settings";
-    public string Pk { get; init; } = Partitioning.Value;
+    public string Pk { get; init; } = Partitioning.SameKeyForEveryDocument;
 }
 
 public sealed class SettingsStore(Database db)
