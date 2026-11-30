@@ -56,7 +56,7 @@ export default function Landing() {
         <p className="text-heading mt-4 text-3xl lg:mt-0 lg:text-5xl">
           Are getting married!
         </p>
-        <p className="mt-8 text-xl lg:mt-10 lg:text-2xl">
+        <p className="mt-8 text-base lg:mt-10 lg:text-2xl">
           {daysUntilWedding} Days Until the Celebration
         </p>
         <p className="text-base lowercase lg:text-lg">
