@@ -1,4 +1,7 @@
+import { useEffect } from "react";
+
 const STRIPE_PX = 40;
+const STRIPES = `repeating-linear-gradient(90deg, var(--color-background) 0 ${STRIPE_PX}px, color-mix(in srgb, var(--color-surface) 60%, transparent) ${STRIPE_PX}px ${STRIPE_PX * 2}px)`;
 const WEDDING_DATE = new Date(2027, 8, 8); // Sept 8, 2027 (local midnight)
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -24,14 +27,21 @@ function Monogram({ flipped = false }: { flipped?: boolean }) {
 export default function Landing() {
   const daysUntilWedding = daysUntil(WEDDING_DATE);
 
+  // Paint the stripes on <body> (not <main>) so they propagate to the whole
+  // canvas, including iOS safe areas and overscroll. Not on <html>: that would
+  // stop body's own background from propagating and hide the stripes.
+  useEffect(() => {
+    document.body.style.backgroundImage = STRIPES;
+    return () => {
+      document.body.style.backgroundImage = "";
+    };
+  }, []);
+
   return (
     // Three rows (corners on top, message in the middle, corners on the bottom)
     // so nothing overlaps on short or narrow screens.
     <main
       className="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 px-6 py-8 text-center lg:p-16"
-      style={{
-        backgroundImage: `repeating-linear-gradient(90deg, var(--color-background) 0 ${STRIPE_PX}px, color-mix(in srgb, var(--color-surface) 60%, transparent) ${STRIPE_PX}px ${STRIPE_PX * 2}px)`,
-      }}
     >
       <header className="flex items-start justify-between gap-4">
         <Monogram />
@@ -39,17 +49,14 @@ export default function Landing() {
       </header>
 
       <section className="animate-fade-in place-self-center">
-        <h1 className="text-7xl leading-[0.9] sm:text-8xl lg:text-9xl lg:leading-normal">
-          <span className="block lg:inline">Aleynna</span>{" "}
-          <span className="block text-5xl sm:text-6xl lg:inline lg:text-9xl">
-            &amp;
-          </span>{" "}
-          <span className="block lg:inline">Andrew</span>
+        {/* One line at every width: font size scales with the viewport until lg. */}
+        <h1 className="text-[12vw] leading-[0.9] whitespace-nowrap lg:text-9xl lg:leading-normal">
+          Aleynna &amp; Andrew
         </h1>
         <p className="text-heading mt-4 text-3xl lg:mt-0 lg:text-5xl">
           Are getting married!
         </p>
-        <p className="mt-8 text-xl lg:mt-10 lg:text-2xl">
+        <p className="mt-8 text-base lg:mt-10 lg:text-2xl">
           {daysUntilWedding} Days Until the Celebration
         </p>
         <p className="text-base lowercase lg:text-lg">

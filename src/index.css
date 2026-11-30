@@ -47,7 +47,7 @@
 
 @layer base {
   body {
-    @apply bg-background text-ink font-body italic antialiased uppercase;
+    @apply bg-background text-ink font-body italic antialiased uppercase min-h-dvh;
   }
   /* Preflight resets text-transform on form controls; make them follow the body. */
   button,
