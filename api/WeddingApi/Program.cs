@@ -31,6 +31,10 @@ builder.Services.AddSingleton(_ => new CosmosClient(
         ConnectionMode = config.GetValue<bool>("CosmosGatewayMode") ? ConnectionMode.Gateway : ConnectionMode.Direct,
     }));
 
+builder.Services.AddSingleton(sp => Database.From(sp.GetRequiredService<CosmosClient>(), config));
+builder.Services.AddSingleton<SettingsStore>();
+builder.Services.AddScoped<PartyStore>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(config.GetSection("AllowedOrigins").Get<string[]>() ?? [])
     .AllowAnyHeader()
@@ -60,7 +64,7 @@ app.Run();
 public static class Partitioning
 {
     public const string Path = "/pk";
-    public const string Value = "wedding";
+    public const string SameKeyForEveryDocument = "wedding";
 }
 
 // Lets the test project host the API in-process

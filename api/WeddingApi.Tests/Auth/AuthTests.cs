@@ -170,7 +170,7 @@ public class LogoutTests(ApiFactory api) : IClassFixture<ApiFactory>
         await ApiFactory.WithToken(api.CreateClient(), token).PostAsync("/auth/logout", null);
 
         var container = api.Services.GetRequiredService<CosmosClient>().GetContainer(api.Database, ApiFactory.Container);
-        var doc = (await container.ReadItemAsync<Revocation>(Revocation.IdPrefix + jti, new PartitionKey(Partitioning.Value))).Resource;
+        var doc = (await container.ReadItemAsync<Revocation>(Revocation.IdPrefix + jti, new PartitionKey(Partitioning.SameKeyForEveryDocument))).Resource;
 
         Assert.Equal(before.ToUnixTimeSeconds() + (long)AuthSettings.AdminLifetime.TotalSeconds, doc.Exp);
         Assert.Equal((int)AuthSettings.AdminLifetime.TotalSeconds, doc.Ttl);
